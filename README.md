@@ -1,6 +1,6 @@
 # Common Prompt
 
-> AI Agent 通用提示词、规则、技能和工作框架的共享仓库
+> AI Agent 通用提示词、规则、技能与元能力的共享仓库
 
 ---
 
@@ -22,11 +22,18 @@ common-prompt/
 │   ├── shell-verification.md              # Shell 验证：命令执行后结果验证
 │   └── multi-step-tasks.md                # 多步骤任务：完成性保障
 │
-├── skills/                                # Cursor Skills（通用技能）
+├── skills/                                # Cursor Skills（领域技能）
 │   └── figma-implementation/
 │       └── SKILL.md                       # Figma 设计实现工作流
 │
-└── frameworks/                            # 元工作框架
+└── meta/                                  # 元能力库（自我构建与自我进化）
+    ├── README.md                          # 元能力库说明
+    ├── skills/                            # 元技能（构建 AI 基础设施）
+    │   ├── create-rule/SKILL.md           # 创建 Cursor Rule
+    │   ├── create-skill/SKILL.md          # 创建 Cursor Skill
+    │   ├── create-subagent/SKILL.md       # 创建/配置 Subagent
+    │   ├── migrate-to-skills/SKILL.md     # Rule → Skill 迁移
+    │   └── update-cursor-settings/SKILL.md # 编辑器设置管理
     └── cross-evolution/                   # 交叉归纳-进化框架
         ├── README.md                      # 框架说明与使用指南
         ├── rules/
@@ -57,42 +64,68 @@ Cursor IDE 中 Agent 的行为规则，通过 `.cursor/rules/` 生效。适用�
 | shell-verification | Shell 命令执行后验证结果 | true |
 | multi-step-tasks | 多步骤任务的完成性保障 | true |
 
-### Skills（技能）
+### Skills（领域技能）
 
-Cursor IDE 中 Agent 的可复用技能，通过 `.cursor/skills/` 生效。
+Cursor IDE 中 Agent 的可复用技能，通过 `.cursor/skills/` 生效。面向具体业务领域。
 
-### Frameworks（框架）
+### Meta（元能力库）
 
-高阶的 Agent 工作方法论。目前包含：
+**Agent 自我构建与自我进化的基础设施。** 详见 [元能力库说明](meta/README.md)
 
-- **Cross-Evolution（交叉归纳-进化）**：通过两类 Agent 交叉分析实现持续自我改进，避免自指悖论。详见 [框架文档](frameworks/cross-evolution/README.md)
+分为两个层面：
+
+| 层面 | 路径 | 说明 |
+|------|------|------|
+| **元技能** | `meta/skills/` | 5 个核心技能：创建 Rule、Skill、Subagent，迁移，配置 |
+| **交叉进化** | `meta/cross-evolution/` | 归纳 + 进化 Agent 交叉分析，持续自我改进 |
+
+元技能是"造工具的工具"，交叉进化是"改进工具的框架"。两者形成闭环：
+
+```
+交叉进化发现缺陷 → 元技能生成 Rule/Skill → 业务中验证 → 下一轮进化评估
+```
 
 ## 使用方法
 
 ### 在项目中使用 Rules
 
 ```bash
-# 复制需要的规则到项目
 cp common-prompt/rules/scope-guard.md your-project/.cursor/rules/
 cp common-prompt/rules/debug-protocol.md your-project/.cursor/rules/
 ```
 
-### 在项目中使用 Skills
+### 在项目中使用领域 Skills
 
 ```bash
-# 复制需要的技能到项目
 cp -r common-prompt/skills/figma-implementation your-project/.cursor/skills/
 ```
 
-### 使用交叉归纳-进化框架
+### 引入元技能
 
 ```bash
-# 复制框架的全部文件
-cp -r common-prompt/frameworks/cross-evolution/rules/* your-project/.cursor/rules/
-cp -r common-prompt/frameworks/cross-evolution/skills/* your-project/.cursor/skills/
+# 复制需要的元技能到项目
+cp -r common-prompt/meta/skills/create-rule your-project/.cursor/skills/
+cp -r common-prompt/meta/skills/create-skill your-project/.cursor/skills/
+cp -r common-prompt/meta/skills/create-subagent your-project/.cursor/skills/
 ```
 
-详见 [Cross-Evolution README](frameworks/cross-evolution/README.md)
+### 引入交叉进化框架
+
+```bash
+cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
+cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
+```
+
+详见 [Cross-Evolution README](meta/cross-evolution/README.md)
+
+### 全量引入元能力
+
+```bash
+# 一次性复制所有元能力到项目
+cp -r common-prompt/meta/skills/* your-project/.cursor/skills/
+cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
+cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
+```
 
 ## 贡献
 
@@ -102,5 +135,6 @@ cp -r common-prompt/frameworks/cross-evolution/skills/* your-project/.cursor/ski
 |------|----------|------|
 | 文档/代码编写标准 | `standards/` | 面向人类和 AI 的规范 |
 | Agent 行为规则 | `rules/` | 通用、与业务无关 |
-| Agent 可复用技能 | `skills/<name>/SKILL.md` | 特定领域的工作流 |
-| 元方法论/框架 | `frameworks/<name>/` | 高阶工作方法 |
+| 领域可复用技能 | `skills/<name>/SKILL.md` | 特定业务领域的工作流 |
+| 元技能（构建 AI 基础设施） | `meta/skills/<name>/SKILL.md` | 创建 Rule/Skill/Subagent 等 |
+| 元框架（自我进化） | `meta/<framework>/` | 交叉分析、持续改进方法论 |
