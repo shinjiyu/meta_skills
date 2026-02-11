@@ -41,10 +41,13 @@
 | 组件 | 路径 | 用途 |
 |------|------|------|
 | 框架说明 | `cross-evolution/README.md` | 完整的架构与执行协议 |
+| 归纳 Agent 定义 | `cross-evolution/agents/log-analyzer.md` | 归纳 Subagent 身份与职责 |
+| 进化 Agent 定义 | `cross-evolution/agents/skill-miner.md` | 进化 Subagent 身份与职责 |
 | 归纳 Agent 增强 | `cross-evolution/rules/log-analyzer-enhanced.md` | 归纳能力的行为指引 |
 | 进化 Agent 增强 | `cross-evolution/rules/skill-miner-enhanced.md` | 进化能力的行为指引 |
 | 日志分析模板 | `cross-evolution/skills/log-analysis/SKILL.md` | 归纳输出标准化 |
 | Skill 挖掘规范 | `cross-evolution/skills/skill-mining/SKILL.md` | 进化输出标准化 |
+| 进化历史追踪 | `cross-evolution/skills/evolution-history/SKILL.md` | 双模式（项目本地 / git 共享）、循环检测、收敛指标 |
 
 详见 [Cross-Evolution README](cross-evolution/README.md)
 
@@ -81,6 +84,7 @@ cp -r common-prompt/meta/skills/create-subagent your-project/.cursor/skills/
 
 ```bash
 # 复制框架文件
+cp common-prompt/meta/cross-evolution/agents/* your-project/.cursor/agents/
 cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
 cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```
@@ -90,6 +94,7 @@ cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```bash
 # 一次性复制所有元能力
 cp -r common-prompt/meta/skills/* your-project/.cursor/skills/
+cp common-prompt/meta/cross-evolution/agents/* your-project/.cursor/agents/
 cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
 cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```
@@ -101,24 +106,32 @@ meta/
 ├── README.md                                # 本文件
 ├── skills/                                  # 元技能
 │   ├── create-rule/SKILL.md                 # 创建 Cursor Rule
-│   ├── create-skill/SKILL.md                # 创建 Cursor Skill
+│   ├── create-skill/
+│   │   ├── SKILL.md                         # 创建 Cursor Skill
+│   │   └── patterns-reference.md            # 设计模式与反模式参考
 │   ├── create-subagent/SKILL.md             # 创建/配置 Subagent
 │   ├── migrate-to-skills/SKILL.md           # Rule → Skill 迁移
 │   └── update-cursor-settings/SKILL.md      # 编辑器设置管理
 └── cross-evolution/                         # 交叉归纳-进化框架
     ├── README.md                            # 框架说明
+    ├── agents/
+    │   ├── log-analyzer.md                  # 归纳 Agent Subagent 定义
+    │   └── skill-miner.md                   # 进化 Agent Subagent 定义
     ├── rules/
     │   ├── log-analyzer-enhanced.md         # 归纳 Agent 增强
     │   └── skill-miner-enhanced.md          # 进化 Agent 增强
     └── skills/
         ├── log-analysis/SKILL.md            # 日志分析模板
-        └── skill-mining/SKILL.md            # Skill 挖掘规范
+        ├── skill-mining/SKILL.md            # Skill 挖掘规范
+        └── evolution-history/
+        ├── SKILL.md                     # 进化历史追踪协议
+        └── sharing-protocol.md          # 跨项目共享协议
 ```
 
 ## 演进路线
 
 - [x] 5 个核心元技能
 - [x] 交叉归纳-进化框架
+- [x] 进化历史追踪：双模式（项目本地 / git 共享）、热冷分层、循环检测
 - [ ] 自动化触发：达到日志阈值自动启动交叉进化
-- [ ] 进化历史追踪：版本化记录每轮进化的 diff
 - [ ] 跨项目学习：从多个项目的 agent-transcripts 中提炼通用模式

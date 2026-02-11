@@ -9,6 +9,7 @@
 ```
 common-prompt/
 ├── README.md                              # 本文件
+├── INSTALL.md                             # AI Copilot 安装指南（给 AI 读的部署协议）
 │
 ├── standards/                             # 文档与编码规范
 │   ├── vibe-coding-doc-standard.md        # Vibe Coding 文档规范（AI 友好）
@@ -30,20 +31,28 @@ common-prompt/
     ├── README.md                          # 元能力库说明
     ├── skills/                            # 元技能（构建 AI 基础设施）
     │   ├── create-rule/SKILL.md           # 创建 Cursor Rule
-    │   ├── create-skill/SKILL.md          # 创建 Cursor Skill
+    │   ├── create-skill/
+    │   │   ├── SKILL.md                  # 创建 Cursor Skill
+    │   │   └── patterns-reference.md     # 设计模式与反模式参考
     │   ├── create-subagent/SKILL.md       # 创建/配置 Subagent
     │   ├── migrate-to-skills/SKILL.md     # Rule → Skill 迁移
     │   └── update-cursor-settings/SKILL.md # 编辑器设置管理
     └── cross-evolution/                   # 交叉归纳-进化框架
         ├── README.md                      # 框架说明与使用指南
+        ├── agents/
+        │   ├── log-analyzer.md            # 归纳 Agent Subagent 定义
+        │   └── skill-miner.md             # 进化 Agent Subagent 定义
         ├── rules/
         │   ├── log-analyzer-enhanced.md   # 归纳 Agent 增强指引
         │   └── skill-miner-enhanced.md    # 进化 Agent 增强指引
         └── skills/
             ├── log-analysis/
             │   └── SKILL.md               # 日志分析报告模板
-            └── skill-mining/
-                └── SKILL.md               # Skill 挖掘输出规范
+            ├── skill-mining/
+            │   └── SKILL.md               # Skill 挖掘输出规范
+            └── evolution-history/
+                ├── SKILL.md               # 进化历史追踪协议
+                └── sharing-protocol.md    # 跨项目共享协议
 ```
 
 ## 内容分类
@@ -77,15 +86,27 @@ Cursor IDE 中 Agent 的可复用技能，通过 `.cursor/skills/` 生效。面�
 | 层面 | 路径 | 说明 |
 |------|------|------|
 | **元技能** | `meta/skills/` | 5 个核心技能：创建 Rule、Skill、Subagent，迁移，配置 |
-| **交叉进化** | `meta/cross-evolution/` | 归纳 + 进化 Agent 交叉分析，持续自我改进 |
+| **交叉进化** | `meta/cross-evolution/` | 归纳 + 进化 Agent 交叉分析 + 双模式历史追踪（项目本地 / git 共享） |
 
-元技能是"造工具的工具"，交叉进化是"改进工具的框架"。两者形成闭环：
+元技能是"造工具的工具"，交叉进化是"改进工具的框架"，Evolution Store 是"跨项目共享的进化记忆"。三者形成闭环：
 
 ```
-交叉进化发现缺陷 → 元技能生成 Rule/Skill → 业务中验证 → 下一轮进化评估
+git pull 历史 → 交叉进化发现缺陷 → 元技能生成 Rule/Skill → 业务验证 → git push 历史 → 下一轮/其他项目受益
 ```
 
 ## 使用方法
+
+### 让 AI 自动安装（推荐）
+
+在任意项目中对 AI Copilot 说：
+
+> 从 `<本仓库 git 地址>` 安装进化 agent
+
+AI 会自动拉取本仓库、读取 [INSTALL.md](INSTALL.md) 中的部署协议，将所需文件部署到当前项目的 `.cursor/` 目录下。支持 5 种安装配置：`rules`、`skills`、`meta`、`evolution`、`full`。
+
+### 手动安装
+
+以下是手动复制的方式，适用于不支持自动部署的场景。
 
 ### 在项目中使用 Rules
 
@@ -112,6 +133,7 @@ cp -r common-prompt/meta/skills/create-subagent your-project/.cursor/skills/
 ### 引入交叉进化框架
 
 ```bash
+cp common-prompt/meta/cross-evolution/agents/* your-project/.cursor/agents/
 cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
 cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```
@@ -123,6 +145,7 @@ cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```bash
 # 一次性复制所有元能力到项目
 cp -r common-prompt/meta/skills/* your-project/.cursor/skills/
+cp common-prompt/meta/cross-evolution/agents/* your-project/.cursor/agents/
 cp common-prompt/meta/cross-evolution/rules/* your-project/.cursor/rules/
 cp -r common-prompt/meta/cross-evolution/skills/* your-project/.cursor/skills/
 ```

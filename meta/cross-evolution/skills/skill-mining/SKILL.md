@@ -16,7 +16,46 @@ description: Skill/Rule 生成的标准流程与质量规范。skill-miner 执�
 
 ---
 
+## 依赖与协作关系
+
+本 Skill **定义标准流程与质量规范**，需要配合以下组件使用：
+
+| 组件 | 路径 | 职责 | 必需 |
+|------|------|------|------|
+| `skill-miner-enhanced` Rule | `cross-evolution/rules/skill-miner-enhanced.md` | 定义**实施增强指引**（置信度标注、抽象层次、一致性检查、引用验证） | 是 |
+| `evolution-history` Skill | `cross-evolution/skills/evolution-history/SKILL.md` | 进化轨迹追踪（项目进化用本地文件，自身进化用 git 仓库） | 是 |
+| `log-analysis` Skill | `cross-evolution/skills/log-analysis/SKILL.md` | 上游输入：归纳 Agent 的标准化分析报告 | 可选 |
+
+### 独立使用时的最小要求
+
+若未加载 `skill-miner-enhanced` Rule，实施时需自行确保：
+- 单日志来源标注 `待多项目验证`，多日志标注 `基于 N 次会话提炼`（Rule §1）
+- 区分**领域特定**（→ Skill）与**可抽象通用**（→ Rule）的边界（Rule §2.2）
+- 创建/更新前检查与已有 Rule/Skill 是否矛盾或重复（Rule §4）
+- 引用现有组件前先搜索确认其存在（Rule §7）
+
+---
+
 ## 标准流程
+
+### Phase 0：历史咨询（前置步骤）
+
+**必须**在正式分析前根据进化场景读取历史（详见 `evolution-history` Skill 的双模式设计）：
+
+**项目进化模式**（改进目标项目的 Rule/Skill）：
+1. 检查项目根目录 `evolution-history/` 是否存在
+   - 不存在 → 首轮，跳过，直接进入 Phase 1
+   - 存在 → 读取 `manifest.md` 和 `pattern-registry.md`（热区）
+2. 执行循环检测
+
+**自身进化模式**（改进 Agent 基础设施本身）：
+1. 检查 `.cursor/evolution-store.json` 是否存在
+   - 不存在 → 向用户询问 git 地址（不预设默认值）
+   - `disabled: true` → 跳过，直接进入 Phase 1
+   - 存在 → `git pull`，继续
+2. 读取 `shared/universal-patterns.md`（跨项目通用知识）
+3. 读取本项目 `projects/{project_id}/manifest.md` + `pattern-registry.md`（热区）
+4. 执行循环检测
 
 ### Phase 1：收集与索引
 
@@ -27,19 +66,26 @@ description: Skill/Rule 生成的标准流程与质量规范。skill-miner 执�
 ### Phase 2：模式识别与提案
 
 1. 按 5 类模式识别：
-   - 重复工作流
-   - 领域知识
-   - 专业角色
-   - 错误预防
-   - 工具编排
-2. 生成结构化提案：类型、动机、来源日志、出现频率、实现方案、优先级
-3. 引用 log-analyzer 问题编号（若适用）
+
+   | 模式类型 | 判定标准 | 落地形式 |
+   |----------|----------|----------|
+   | **重复工作流** | 同一步骤序列在 ≥2 次会话中出现 | Skill（Workflow 模式） |
+   | **领域知识** | 特定技术栈/业务的非通用知识（如 API 特性、配置陷阱） | Skill（Knowledge 章节） |
+   | **专业角色** | Agent 需要特定人格/视角才能完成任务（如 Code Reviewer、DBA） | Subagent |
+   | **错误预防** | 相同错误在 ≥2 次会话中重复出现，且有明确的预防规则 | Rule（alwaysApply 或 globs） |
+   | **工具编排** | 多工具固定组合调用序列（如 Read→Grep→StrReplace 链式操作） | Skill（Workflow 模式）或 Rule |
+2. **注册表比对**：将每个识别到的模式与 `pattern-registry.md` 中已有指纹比对
+   - 匹配已有指纹 → 标注 `PAT-{XXX}`，状态按注册表规则更新
+   - 无匹配 → 分配新 `PAT-{XXX}` ID，标记为「新发现」
+3. 生成结构化提案：类型、动机、来源日志、出现频率、注册表 ID、实现方案、优先级
+4. 引用 log-analyzer 问题编号（若适用）
 
 ### Phase 3：实施前检查
 
 1. **一致性检查**：对照 `skill-miner-enhanced` 的检查清单
 2. **已有规则检索**：搜索 `.cursor/rules/`、`.cursor/skills/` 是否已有相关规则
-3. **提案与实施映射**：建立提案 ID → 最终文件的对应表
+3. **历史冲突检查**：对照注册表，若某模式曾被修复又复现，分析前次修复失效原因
+4. **提案与实施映射**：建立提案 ID → 最终文件的对应表
 
 ### Phase 4：实施与验证
 
@@ -52,6 +98,22 @@ description: Skill/Rule 生成的标准流程与质量规范。skill-miner 执�
 1. 检查新文件与现有配置是否冲突
 2. 验证 frontmatter 格式正确
 3. 输出最终报告
+
+### Phase 6：历史更新（收尾步骤）
+
+**项目进化模式**：
+1. 分配 `PAT-{NNN}` ID，更新 `evolution-history/pattern-registry.md`
+2. 创建 `evolution-history/rounds/round-{NNN}.md`
+3. 更新 `evolution-history/manifest.md`
+4. 执行淘汰
+
+**自身进化模式**：
+1. 分配 `PAT-{project_id}-{NNN}` ID，更新 Store 中的 `projects/{project_id}/pattern-registry.md`
+2. 创建 `projects/{project_id}/rounds/round-{NNN}.md`
+3. 更新 `projects/{project_id}/manifest.md`
+4. 执行淘汰
+5. 扫描是否有模式可晋升为通用知识（写入 `shared/universal-patterns.md`）
+6. `git commit -m "[{project_id}] Round NNN: {摘要}" && git push`
 
 ---
 
@@ -79,6 +141,13 @@ description: Skill/Rule 生成的标准流程与质量规范。skill-miner 执�
 
 - [ ] 领域特定 vs 通用边界已明确
 - [ ] 领域知识 → Skill，通用流程 → Rule
+
+### 历史一致性
+
+- [ ] 所有模式已与 pattern-registry 比对，标注 PAT-ID
+- [ ] 复现模式已分析前次修复失效原因
+- [ ] 本轮 Round Record 收敛指标已填写
+- [ ] Manifest 轮次索引已更新
 
 ---
 

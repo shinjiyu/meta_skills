@@ -15,7 +15,48 @@ log-analyzer 在分析 Agent 执行日志时，使用本模板产出结构化报
 
 ---
 
+## 依赖与协作关系
+
+本 Skill **定义输出格式**，需要配合以下组件使用：
+
+| 组件 | 路径 | 职责 | 必需 |
+|------|------|------|------|
+| `log-analyzer-enhanced` Rule | `cross-evolution/rules/log-analyzer-enhanced.md` | 定义**分析过程规则**（认知增强、证据引用、严重性判定、元认知协作） | 是 |
+| `evolution-history` Skill | `cross-evolution/skills/evolution-history/SKILL.md` | 进化轨迹追踪（项目进化用本地文件，自身进化用 git 仓库） | 是 |
+| `skill-mining` Skill | `cross-evolution/skills/skill-mining/SKILL.md` | 消费本 Skill 输出，提炼 Skill/Rule | 可选 |
+
+### 独立使用时的最小要求
+
+若未加载 `log-analyzer-enhanced` Rule，分析时需自行确保：
+- 区分**表面症状**与**深层根因**（Rule 1.2）
+- 低置信结论标注**「需验证」**并附验证步骤（Rule 1.3）
+- 证据引用统一使用 `文件名:行号` 格式（Rule 2.1）
+- 报告末尾包含**「分析局限」**小节（Rule 2.3）
+
+---
+
 ## 标准化报告模板
+
+### 历史咨询（前置步骤）
+
+分析开始前，根据进化场景读取历史（详见 `evolution-history` Skill 的双模式设计）：
+
+**项目进化模式**（改进目标项目的 Rule/Skill）：
+1. 检查项目根目录 `evolution-history/` 是否存在
+   - 不存在 → 首轮，跳过历史咨询，所有发现视为新发现
+   - 存在 → 读取 `pattern-registry.md`（热区），执行循环检测
+2. 分析时将本轮发现与已有模式指纹比对
+3. 对已知模式标注「复现 PAT-{NNN}」
+
+**自身进化模式**（改进 Agent 基础设施本身）：
+1. 检查 `.cursor/evolution-store.json` 是否存在
+   - 不存在 → 向用户询问 git 地址（不预设默认值）
+   - `disabled: true` → 跳过
+   - 存在 → `git pull`，继续
+2. 读取 `shared/universal-patterns.md`（跨项目通用知识）
+3. 读取本项目 `projects/{project_id}/pattern-registry.md`（热区）
+4. 分析时将本轮发现与已有模式指纹（项目级 + 通用级）比对
+5. 对已知模式标注「复现 PAT-{project_id}-{NNN}」
 
 ### 必填元数据
 
@@ -25,6 +66,7 @@ log-analyzer 在分析 Agent 执行日志时，使用本模板产出结构化报
 | 会话主题 | 用户要求完成的任务 | 项目搭建 + 功能实现 |
 | 分析视角 | 技术 / 流程 / 联合 | 技术维度归纳 |
 | 分析日期 | 报告生成日期 | 2025-02-10 |
+| 进化轮次 | 所属轮次编号（若在进化流程中） | Round 003 |
 
 ### 概要表格
 
@@ -51,6 +93,8 @@ log-analyzer 在分析 Agent 执行日志时，使用本模板产出结构化报
 | 严重性 | P / P-已缓释 / W / 建议 | 分级 |
 | 置信度 | 高 / 中 / 低 | 低置信需附验证步骤 |
 | 建议修复 | 1–3 项 | 含次生风险检查 |
+| 模式指纹 | `[类型] 动词+对象+条件` | 标准化描述，用于跨轮次比对 |
+| 注册表关联 | `PAT-{XXX}` 或「新发现」 | 与 pattern-registry 的映射 |
 
 ### 分析局限小节（必填）
 
@@ -96,6 +140,7 @@ log-analyzer 在分析 Agent 执行日志时，使用本模板产出结构化报
 
 ## 与 log-analyzer-enhanced 的配合
 
-- 本 Skill 定义 **输出格式**
-- log-analyzer-enhanced 定义 **分析过程规则**
+- 本 Skill 定义 **输出格式**（报告模板、字段要求、严重性等级）
+- log-analyzer-enhanced 定义 **分析过程规则**（认知增强、次生风险检查、跨会话扫描、冲突仲裁）
 - 两者共同生效时，log-analyzer 应同时遵循分析规则和输出模板
+- 若仅加载本 Skill，参照上方"独立使用时的最小要求"自行补充分析规则

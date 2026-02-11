@@ -197,183 +197,33 @@ Match specificity to the task's fragility:
 
 ## Common Patterns
 
-### Template Pattern
+Skill 编写有 5 种常见设计模式，根据任务特征选择：
 
-Provide output format templates:
+| 模式 | 适用场景 | 核心思路 |
+|------|----------|----------|
+| **Template** | 需要固定输出格式 | 提供 markdown 模板 |
+| **Examples** | 输出质量依赖示例 | 给出 Input→Output 对 |
+| **Workflow** | 多步骤操作 | Checklist + 分步指令 |
+| **Conditional Workflow** | 有分支决策点 | 决策树 + 分支流程 |
+| **Feedback Loop** | 质量关键型任务 | 操作→验证→修复循环 |
 
-```markdown
-## Report structure
+**Utility Scripts**: 预制脚本比生成代码更可靠、更省 token。明确标注脚本是用于 **execute** 还是 **read**。
 
-Use this template:
-
-\`\`\`markdown
-# [Analysis Title]
-
-## Executive summary
-[One-paragraph overview of key findings]
-
-## Key findings
-- Finding 1 with supporting data
-- Finding 2 with supporting data
-
-## Recommendations
-1. Specific actionable recommendation
-2. Specific actionable recommendation
-\`\`\`
-```
-
-### Examples Pattern
-
-For skills where output quality depends on seeing examples:
-
-```markdown
-## Commit message format
-
-**Example 1:**
-Input: Added user authentication with JWT tokens
-Output:
-\`\`\`
-feat(auth): implement JWT-based authentication
-
-Add login endpoint and token validation middleware
-\`\`\`
-
-**Example 2:**
-Input: Fixed bug where dates displayed incorrectly
-Output:
-\`\`\`
-fix(reports): correct date formatting in timezone conversion
-
-Use UTC timestamps consistently across report generation
-\`\`\`
-```
-
-### Workflow Pattern
-
-Break complex operations into clear steps with checklists:
-
-```markdown
-## Form filling workflow
-
-Copy this checklist and track progress:
-
-\`\`\`
-Task Progress:
-- [ ] Step 1: Analyze the form
-- [ ] Step 2: Create field mapping
-- [ ] Step 3: Validate mapping
-- [ ] Step 4: Fill the form
-- [ ] Step 5: Verify output
-\`\`\`
-
-**Step 1: Analyze the form**
-Run: \`python scripts/analyze_form.py input.pdf\`
-...
-```
-
-### Conditional Workflow Pattern
-
-Guide through decision points:
-
-```markdown
-## Document modification workflow
-
-1. Determine the modification type:
-
-   **Creating new content?** → Follow "Creation workflow" below
-   **Editing existing content?** → Follow "Editing workflow" below
-
-2. Creation workflow:
-   - Use docx-js library
-   - Build document from scratch
-   ...
-```
-
-### Feedback Loop Pattern
-
-For quality-critical tasks, implement validation loops:
-
-```markdown
-## Document editing process
-
-1. Make your edits
-2. **Validate immediately**: \`python scripts/validate.py output/\`
-3. If validation fails:
-   - Review the error message
-   - Fix the issues
-   - Run validation again
-4. **Only proceed when validation passes**
-```
-
----
-
-## Utility Scripts
-
-Pre-made scripts offer advantages over generated code:
-- More reliable than generated code
-- Save tokens (no code in context)
-- Save time (no code generation)
-- Ensure consistency across uses
-
-```markdown
-## Utility scripts
-
-**analyze_form.py**: Extract all form fields from PDF
-\`\`\`bash
-python scripts/analyze_form.py input.pdf > fields.json
-\`\`\`
-
-**validate.py**: Check for errors
-\`\`\`bash
-python scripts/validate.py fields.json
-# Returns: "OK" or lists conflicts
-\`\`\`
-```
-
-Make clear whether the agent should **execute** the script (most common) or **read** it as reference.
+详细示例和代码模板见 [patterns-reference.md](patterns-reference.md)
 
 ---
 
 ## Anti-Patterns to Avoid
 
-### 1. Windows-Style Paths
-- ✅ Use: `scripts/helper.py`
-- ❌ Avoid: `scripts\helper.py`
+| # | 反模式 | 正确做法 |
+|---|--------|----------|
+| 1 | Windows 风格路径 (`scripts\helper.py`) | 使用正斜杠 `scripts/helper.py` |
+| 2 | 罗列过多选项让 Agent 困惑 | 给默认方案 + 一个 escape hatch |
+| 3 | 包含时效性信息 | 用"当前方法"+"旧方法(deprecated)"分区 |
+| 4 | 术语不一致 | 全文统一用一个术语 |
+| 5 | 模糊的 Skill 名称 (`helper`, `utils`) | 用动作+对象命名 (`processing-pdfs`) |
 
-### 2. Too Many Options
-```markdown
-# Bad - confusing
-"You can use pypdf, or pdfplumber, or PyMuPDF, or..."
-
-# Good - provide a default with escape hatch
-"Use pdfplumber for text extraction.
-For scanned PDFs requiring OCR, use pdf2image with pytesseract instead."
-```
-
-### 3. Time-Sensitive Information
-```markdown
-# Bad - will become outdated
-"If you're doing this before August 2025, use the old API."
-
-# Good - use an "old patterns" section
-## Current method
-Use the v2 API endpoint.
-
-## Old patterns (deprecated)
-<details>
-<summary>Legacy v1 API</summary>
-...
-</details>
-```
-
-### 4. Inconsistent Terminology
-Choose one term and use it throughout:
-- ✅ Always "API endpoint" (not mixing "URL", "route", "path")
-- ✅ Always "field" (not mixing "box", "element", "control")
-
-### 5. Vague Skill Names
-- ✅ Good: `processing-pdfs`, `analyzing-spreadsheets`
-- ❌ Avoid: `helper`, `utils`, `tools`
+详细示例见 [patterns-reference.md](patterns-reference.md)
 
 ---
 
