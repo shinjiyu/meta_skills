@@ -128,26 +128,20 @@
 | 输出 Skill | 目标 Agent 的标准化输出模板 |
 | 进化报告 | 改进点追溯、实施方式、能力边界 |
 
-## 目录结构
+## 框架文件清单
 
-```
-cross-evolution/
-├── README.md                          # 本文件
-├── agents/
-│   ├── log-analyzer.md                # 归纳 Agent Subagent 定义
-│   └── skill-miner.md                 # 进化 Agent Subagent 定义
-├── rules/
-│   ├── log-analyzer-enhanced.md       # 归纳 Agent 增强指引
-│   └── skill-miner-enhanced.md        # 进化 Agent 增强指引
-└── skills/
-    ├── log-analysis/
-    │   └── SKILL.md                   # 日志分析报告模板
-    ├── skill-mining/
-    │   └── SKILL.md                   # Skill 挖掘输出规范
-    └── evolution-history/
-        ├── SKILL.md                   # 进化历史追踪协议
-        └── sharing-protocol.md        # 跨项目共享协议
-```
+| 组件 | 仓库路径 | 安装到项目 |
+|------|----------|-----------|
+| 归纳 Agent 定义 | `agents/log-analyzer.md` | `.cursor/agents/log-analyzer.md` |
+| 进化 Agent 定义 | `agents/skill-miner.md` | `.cursor/agents/skill-miner.md` |
+| 归纳 Agent 增强 | `rules/log-analyzer-enhanced.md` | `.cursor/rules/log-analyzer-enhanced.md` |
+| 进化 Agent 增强 | `rules/skill-miner-enhanced.md` | `.cursor/rules/skill-miner-enhanced.md` |
+| 日志分析模板 | `skills/log-analysis/SKILL.md` | `.cursor/skills/log-analysis/SKILL.md` |
+| Skill 挖掘规范 | `skills/skill-mining/SKILL.md` | `.cursor/skills/skill-mining/SKILL.md` |
+| 进化历史追踪 | `skills/evolution-history/SKILL.md` | `.cursor/skills/evolution-history/SKILL.md` |
+| 跨项目共享协议 | `skills/evolution-history/sharing-protocol.md` | `.cursor/skills/evolution-history/sharing-protocol.md` |
+
+> 仓库路径与项目 `.cursor/` 路径完全镜像，直接 cp 即可安装。
 
 ### 进化历史存储
 
@@ -171,7 +165,7 @@ evolution-store.git
     └── archive/
 ```
 
-自身进化时，Agent 会通过 `.cursor/evolution-store.json` 连接 Store。**首次执行时主动向用户询问 git 地址，不预设默认值。** 详见 [evolution-history Skill](skills/evolution-history/SKILL.md)。
+自身进化时，Agent 会通过 `.cursor/evolution-store.json` 连接 Store。**首次执行时主动向用户询问 git 地址，不预设默认值。** 详见 [evolution-history Skill](../skills/evolution-history/SKILL.md)。
 
 ## 设计原理
 
@@ -208,4 +202,4 @@ evolution-store.git
 - 发现 Agent 反复犯同类错误时
 - Manifest 显示距上轮已超过 2 周
 
-详见 [evolution-history Skill](skills/evolution-history/SKILL.md) 中的循环检测协议。
+详见 [evolution-history Skill](../skills/evolution-history/SKILL.md) 中的循环检测协议。

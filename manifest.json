@@ -1,0 +1,55 @@
+{
+  "description": "AI Agent 能力库配置清单。每个 config 定义一组可独立安装的文件。",
+  "target_prefix": ".cursor/",
+  "configs": {
+    "rules": {
+      "description": "5 条通用行为规则",
+      "files": [
+        "rules/scope-guard.md",
+        "rules/debug-protocol.md",
+        "rules/dependency-integration.md",
+        "rules/shell-verification.md",
+        "rules/multi-step-tasks.md"
+      ]
+    },
+    "skills": {
+      "description": "领域技能（如 Figma 实现）",
+      "files": [
+        "skills/figma-implementation/SKILL.md"
+      ]
+    },
+    "meta": {
+      "description": "5 个元技能（创建 Rule/Skill/Subagent 等）",
+      "files": [
+        "skills/create-rule/SKILL.md",
+        "skills/create-skill/SKILL.md",
+        "skills/create-skill/patterns-reference.md",
+        "skills/create-subagent/SKILL.md",
+        "skills/migrate-to-skills/SKILL.md",
+        "skills/update-cursor-settings/SKILL.md"
+      ]
+    },
+    "evolution": {
+      "description": "完整交叉进化框架（含 meta 依赖）",
+      "includes": ["meta"],
+      "files": [
+        "agents/log-analyzer.md",
+        "agents/skill-miner.md",
+        "rules/log-analyzer-enhanced.md",
+        "rules/skill-miner-enhanced.md",
+        "skills/log-analysis/SKILL.md",
+        "skills/skill-mining/SKILL.md",
+        "skills/evolution-history/SKILL.md",
+        "skills/evolution-history/sharing-protocol.md"
+      ]
+    },
+    "full": {
+      "description": "以上全部",
+      "includes": ["rules", "skills", "meta", "evolution"]
+    }
+  },
+  "sync_back": {
+    "description": "从项目回推进化结果时的路径映射。仓库结构已镜像 .cursor/，直接 cp 即可。",
+    "mapping": "repo:{agents,rules,skills}/* <-> project:.cursor/{agents,rules,skills}/*"
+  }
+}

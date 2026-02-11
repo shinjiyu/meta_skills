@@ -7,15 +7,23 @@
 
 ## 快速理解
 
-本仓库是一个 AI Agent 能力库，包含 Rules（行为规则）、Skills（可复用技能）、Subagent 定义和一套交叉自进化框架。你的任务是将用户需要的部分部署到**当前工作项目**的 `.cursor/` 目录下。
+本仓库是一个 AI Agent 能力库，结构直接镜像 `.cursor/` 目录：
+
+```
+common-prompt/
+├── agents/      → .cursor/agents/
+├── rules/       → .cursor/rules/
+├── skills/      → .cursor/skills/
+├── manifest.json  ← 配置分组定义
+├── standards/     ← 参考文档（不安装）
+└── docs/          ← 框架说明文档（不安装）
+```
+
+你的任务是将用户需要的部分部署到**当前工作项目**的 `.cursor/` 目录下。
 
 ## 第一步：获取仓库
 
 将本仓库克隆到一个**临时目录**，不要污染用户的项目目录。
-
-```
-推荐位置：{用户临时目录}/common-prompt-install/
-```
 
 ```bash
 git clone <用户提供的 git 地址> <临时目录>
@@ -36,7 +44,7 @@ git clone <用户提供的 git 地址> <临时目录>
 | `rules` | "安装规则" / "安装 rules" | 5 条通用行为规则 |
 | `skills` | "安装业务技能" | 领域技能（如 Figma 实现） |
 | `meta` | "安装元技能" / "安装自构建能力" | 5 个元技能（创建 Rule/Skill/Subagent 等） |
-| `evolution` | "安装进化 agent" / "安装交叉进化" / "安装自进化框架" | 完整交叉进化框架（Subagents + Rules + Skills + 历史追踪） |
+| `evolution` | "安装进化 agent" / "安装交叉进化" / "安装自进化框架" | 完整交叉进化框架（Subagents + Rules + Skills + 历史追踪）+ meta 依赖 |
 | `full` | "全部安装" / "安装所有能力" | 以上全部 |
 
 ### 意图不明确时
@@ -46,6 +54,14 @@ git clone <用户提供的 git 地址> <临时目录>
 ---
 
 ## 第三步：执行部署
+
+### 核心原则：仓库结构直接镜像 `.cursor/`
+
+本仓库的 `agents/`、`rules/`、`skills/` 目录与项目中的 `.cursor/agents/`、`.cursor/rules/`、`.cursor/skills/` **一一对应**。安装就是直接复制。
+
+### 确定文件列表
+
+读取 `manifest.json`，根据选定的配置获取文件列表。若配置有 `includes`，递归展开依赖。
 
 ### 目标目录结构
 
@@ -59,69 +75,15 @@ git clone <用户提供的 git 地址> <临时目录>
     └── skills/      ← 技能
 ```
 
-### 文件映射表
+### 复制文件
 
-从克隆的临时目录复制文件到当前项目。**保持目录结构，按需复制。**
+从克隆的临时目录直接复制到项目对应目录。**路径完全对称**：
 
-#### 配置：`rules`
-
-| 源路径（仓库内） | 目标路径（项目内） |
-|------------------|-------------------|
-| `rules/scope-guard.md` | `.cursor/rules/scope-guard.md` |
-| `rules/debug-protocol.md` | `.cursor/rules/debug-protocol.md` |
-| `rules/dependency-integration.md` | `.cursor/rules/dependency-integration.md` |
-| `rules/shell-verification.md` | `.cursor/rules/shell-verification.md` |
-| `rules/multi-step-tasks.md` | `.cursor/rules/multi-step-tasks.md` |
-
-#### 配置：`skills`
-
-| 源路径 | 目标路径 |
-|--------|---------|
-| `skills/figma-implementation/SKILL.md` | `.cursor/skills/figma-implementation/SKILL.md` |
-
-> 随着仓库更新，`skills/` 下可能新增更多技能，部署时应扫描 `skills/` 下所有 `*/SKILL.md` 一并复制。
-
-#### 配置：`meta`
-
-| 源路径 | 目标路径 |
-|--------|---------|
-| `meta/skills/create-rule/SKILL.md` | `.cursor/skills/create-rule/SKILL.md` |
-| `meta/skills/create-skill/SKILL.md` | `.cursor/skills/create-skill/SKILL.md` |
-| `meta/skills/create-skill/patterns-reference.md` | `.cursor/skills/create-skill/patterns-reference.md` |
-| `meta/skills/create-subagent/SKILL.md` | `.cursor/skills/create-subagent/SKILL.md` |
-| `meta/skills/migrate-to-skills/SKILL.md` | `.cursor/skills/migrate-to-skills/SKILL.md` |
-| `meta/skills/update-cursor-settings/SKILL.md` | `.cursor/skills/update-cursor-settings/SKILL.md` |
-
-#### 配置：`evolution`
-
-**Subagent 定义：**
-
-| 源路径 | 目标路径 |
-|--------|---------|
-| `meta/cross-evolution/agents/log-analyzer.md` | `.cursor/agents/log-analyzer.md` |
-| `meta/cross-evolution/agents/skill-miner.md` | `.cursor/agents/skill-miner.md` |
-
-**Rules：**
-
-| 源路径 | 目标路径 |
-|--------|---------|
-| `meta/cross-evolution/rules/log-analyzer-enhanced.md` | `.cursor/rules/log-analyzer-enhanced.md` |
-| `meta/cross-evolution/rules/skill-miner-enhanced.md` | `.cursor/rules/skill-miner-enhanced.md` |
-
-**Skills（含子目录）：**
-
-| 源路径 | 目标路径 |
-|--------|---------|
-| `meta/cross-evolution/skills/log-analysis/SKILL.md` | `.cursor/skills/log-analysis/SKILL.md` |
-| `meta/cross-evolution/skills/skill-mining/SKILL.md` | `.cursor/skills/skill-mining/SKILL.md` |
-| `meta/cross-evolution/skills/evolution-history/SKILL.md` | `.cursor/skills/evolution-history/SKILL.md` |
-| `meta/cross-evolution/skills/evolution-history/sharing-protocol.md` | `.cursor/skills/evolution-history/sharing-protocol.md` |
-
-**同时包含 `meta` 配置的全部文件**（进化框架依赖元技能来创建产物）。
-
-#### 配置：`full`
-
-上述所有配置的合集。
+```
+仓库: agents/log-analyzer.md  → 项目: .cursor/agents/log-analyzer.md
+仓库: rules/scope-guard.md    → 项目: .cursor/rules/scope-guard.md
+仓库: skills/log-analysis/    → 项目: .cursor/skills/log-analysis/
+```
 
 ---
 
@@ -161,9 +123,9 @@ git clone <用户提供的 git 地址> <临时目录>
 ```
 已安装配置：{配置名}
 部署文件数：{N} 个
+  - Agents: {n} 个
   - Rules: {n} 个
   - Skills: {n} 个
-  - Subagents: {n} 个
 跳过（已存在）：{n} 个
 目标项目：{项目路径}
 ```
@@ -175,6 +137,30 @@ git clone <用户提供的 git 地址> <临时目录>
 1. 积累 Agent 执行日志到 agent-transcripts/ 目录
 2. 对我说："启动交叉进化，分析最近的 Agent 日志"
 ```
+
+---
+
+## 附录：回推协议
+
+当用户在项目中执行自身进化后，需要将改进回推到本仓库时：
+
+### 回推步骤
+
+1. 克隆本仓库到临时目录
+2. **直接反向复制**（路径完全对称）：
+   ```
+   项目: .cursor/agents/*  → 仓库: agents/*
+   项目: .cursor/rules/*   → 仓库: rules/*
+   项目: .cursor/skills/*  → 仓库: skills/*
+   ```
+3. 只复制属于本仓库的文件（参考 `manifest.json` 中的文件列表），不要复制项目特有的 agent/rule/skill
+4. 对比差异（`git diff`），确认仅包含进化改进
+5. commit + push
+
+### 注意
+
+- **不要**回推项目特有的 agent（如 `creature-generator.md`），只回推 `manifest.json` 中列出的文件
+- 回推前先 `git pull` 确保无冲突
 
 ---
 
