@@ -226,6 +226,32 @@ evolution-store/                          # 独立 git 仓库
 
 ---
 
+## 多实例并行约定
+
+当主流程同时启动多个 skill-miner 实例（如 Round N 的实例 A、B）时：
+
+### 轮次与实例编号约定
+
+| 概念 | 约定 |
+|------|------|
+| **轮次** | Round 编号由主流程统一分配，所有并行实例同属同一轮（如 Round 001） |
+| **实例标识** | 主流程在 prompt 中明确告知「本轮为 Round N，你为并行实例 N-A / N-B」 |
+| **实施记录命名** | 建议 `rounds/self-R00N-implementation-A.md` / `-B.md`，避免两实例写入同名文件 |
+| **PAT 编号** | 按实例或主题域区分（如实例 A 用 PAT-001～006，实例 B 用 PAT-007～014），在 pattern-registry 中注明所属实例，避免与「轮次」混淆 |
+
+### 并行写入策略
+
+共享文件（`manifest.md`、`pattern-registry.md`）由多实例并发更新时存在竞态风险。可选策略：
+
+| 策略 | 适用场景 | 规则 |
+|------|----------|------|
+| **主流程统一写入** | 推荐 | 各 skill-miner 实例仅产出实施报告；主流程汇总后，由主流程统一写入 manifest 与 pattern-registry |
+| **合并规则** | 若必须由实例写入 | 仅追加/合并，不覆盖：manifest 追加新轮次行、pattern-registry 追加新 PAT 行；禁止 `Write` 全文件覆盖；写入前 `Read` 当前内容，增量合并后 `Write` |
+
+主流程应在分配任务时明确采用何种策略；若未明确，skill-miner 默认仅写入本实例的 round record，不直接修改 manifest/pattern-registry。
+
+---
+
 ## 循环检测协议（两种模式通用）
 
 每轮读取历史之后、分析之前执行：
